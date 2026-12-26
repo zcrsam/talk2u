@@ -1,0 +1,19 @@
+import { Routes, Route, Link } from 'react-router-dom'
+import Home from './pages/Home'
+import Setup from './pages/Setup'
+import Search from './pages/Search'
+import Chat from './pages/Chat'
+import Guidelines from './pages/Guidelines'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/setup" element={<Setup />} />
+      <Route path="/search" element={<Search />} />
+      <Route path="/chat/:convoId" element={<Chat />} />
+      <Route path="/guidelines" element={<Guidelines />} />
+      <Route path="*" element={<Home />} />
+    </Routes>
+  )
+}
