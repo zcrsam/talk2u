@@ -27,7 +27,7 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`)
 
   if (url.pathname === '/api/stats') {
-    const available = [...users.values()].filter((u) => u.status !== 'chatting').length
+    const available = [...users.values()].filter((u) => u.status === 'available').length
     res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' })
     res.end(JSON.stringify({ online: users.size, available, matches: totalMatches }))
     return
@@ -78,9 +78,19 @@ function genderMatches(pref, gender) {
   return true
 }
 
+// A searching user can still be matched if their own search would accept us.
+function searchCompatible(user, candidate) {
+  if (candidate.status !== 'searching' || !candidate.lastSearch) return true
+  const s = candidate.lastSearch
+  if (s.mode === 'name') return norm(s.targetName) === norm(user.name)
+  if (s.mode === 'interest') return [...user.interests].some((i) => candidate.interests.has(i))
+  return true // random accepts anyone
+}
+
 function eligible(user, candidate) {
   if (!candidate || candidate.id === user.id) return false
-  if (candidate.status !== 'available') return false
+  if (candidate.status !== 'available' && candidate.status !== 'searching') return false
+  if (!searchCompatible(user, candidate)) return false
   if (user.blocked.has(candidate.id) || candidate.blocked.has(user.id)) return false
   // brief cooldown so "next stranger" doesn't instantly rematch the same person
   if (user.cooldown?.id === candidate.id && Date.now() < user.cooldown.until) return false
