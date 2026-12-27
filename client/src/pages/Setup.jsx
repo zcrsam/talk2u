@@ -15,7 +15,7 @@ const AGE_GROUPS = [
 ]
 const INTERESTS = ['Music', 'Movies', 'Gaming', 'Anime', 'Travel', 'Food', 'Sports', 'School', 'Technology', 'Random conversations']
 
-const MODE_LABEL = { random: 'Random Chat', name: 'Find Someone by Name', interest: 'Interest Match', video: 'Video Chat' }
+const MODE_LABEL = { random: 'Random Chat', name: 'Find Someone by Name', interest: 'Interest Match', video: 'Video Chat', profile: 'Profile' }
 
 export default function Setup() {
   const [params] = useSearchParams()
@@ -47,6 +47,8 @@ export default function Setup() {
 
     try { await connect() } catch { setErr('Could not connect to server. Try again.'); return }
     send({ type: 'join', ...profile })
+
+    if (mode === 'profile') { navigate('/profile'); return }
 
     const searchMode = mode === 'video' ? 'random' : mode
     navigate(`/search?mode=${searchMode}&target=${encodeURIComponent(mode === 'name' ? targetName.trim() : '')}&video=${mode === 'video' ? 1 : 0}`, {
@@ -115,7 +117,7 @@ export default function Setup() {
               <p className="hint">Teens (13–17) are only matched with other teens, and video chat is disabled for minors.</p>
             </div>
 
-            {(mode === 'interest' || mode === 'name' || mode === 'random') && (
+            {(mode === 'interest' || mode === 'name' || mode === 'random' || mode === 'profile') && (
               <div className="field">
                 <label>Interests {mode !== 'interest' && <span style={{ textTransform: 'none', fontWeight: 400 }}>(optional — used to prioritize matches)</span>}</label>
                 <div className="chips">
@@ -129,7 +131,7 @@ export default function Setup() {
             {err && <p style={{ color: 'var(--danger)', fontSize: 13, marginBottom: 14 }}>{err}</p>}
 
             <button className="btn btn-primary btn-block" type="submit" style={{ marginTop: 8 }}>
-              {mode === 'name' ? 'Find them' : 'Start chatting'}
+              {mode === 'name' ? 'Find them' : mode === 'profile' ? 'Save profile' : 'Start chatting'}
             </button>
           </form>
         </div>

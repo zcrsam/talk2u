@@ -144,8 +144,8 @@ function createConversation(a, b, mode) {
     u.convoId = id
     // keep lastSearch so "next stranger" can re-run the same search
   }
-  sendTo(a, { type: 'matched', convoId: id, partner: { id: b.id, name: b.name, ageGroup: b.ageGroup }, caller: true, mode })
-  sendTo(b, { type: 'matched', convoId: id, partner: { id: a.id, name: a.name, ageGroup: a.ageGroup }, caller: false, mode })
+  sendTo(a, { type: 'matched', convoId: id, partner: { id: b.id, name: b.name, ageGroup: b.ageGroup, gender: b.gender, interests: [...b.interests] }, caller: true, mode })
+  sendTo(b, { type: 'matched', convoId: id, partner: { id: a.id, name: a.name, ageGroup: a.ageGroup, gender: a.gender, interests: [...a.interests] }, caller: false, mode })
   broadcastPresence()
   return convo
 }
@@ -287,8 +287,9 @@ wss.on('connection', (ws) => {
         const convo = user && conversations.get(user.convoId)
         if (!convo) return
         const text = String(msg.text || '').slice(0, MAX_MSG_LEN).trim()
-        if (!text) return
-        const entry = { from: user.id, name: user.name, text, ts: Date.now() }
+        const image = typeof msg.image === 'string' && msg.image.startsWith('data:image/') && msg.image.length <= 700_000 ? msg.image : null
+        if (!text && !image) return
+        const entry = { from: user.id, name: user.name, text, image, ts: Date.now() }
         convo.messages.push(entry)
         if (convo.messages.length > 200) convo.messages.shift()
         const partnerId = convo.a === user.id ? convo.b : convo.a
